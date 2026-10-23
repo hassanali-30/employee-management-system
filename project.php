@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 session_start();
+require_once __DIR__ . '/security.php';
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 $conn = new mysqli("localhost", "root", "", "ems_db");
@@ -11,7 +12,16 @@ function e(mixed $value): string {
     return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8");
 }
 
-if (isset($_GET['logout'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        require_valid_csrf($_POST);
+    } catch (RuntimeException $exception) {
+        http_response_code(403);
+        exit('Invalid request token. Please reload the page and try again.');
+    }
+}
+
+if (isset($_POST['logout'])) {
     $_SESSION = [];
     session_destroy();
     header("Location: project.php");
@@ -30,6 +40,7 @@ if (isset($_POST['login'])) {
     if ($user && password_verify($password, $user['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['user'] = $user['username'];
+        rotate_csrf_token();
         header("Location: project.php");
         exit;
     }
@@ -40,6 +51,7 @@ if (!isset($_SESSION['user'])) {
 ?>
 <h2>Login</h2>
 <form method="post">
+    <?= csrf_input() ?>
     <input name="username" placeholder="Username" required><br><br>
     <input type="password" name="password" placeholder="Password" required><br><br>
     <button name="login">Login</button>
@@ -78,8 +90,8 @@ if (isset($_POST['add_employee'])) {
     $stmt->execute();
 }
 
-if (isset($_GET['delete'])) {
-    $employeeId = (int)$_GET['delete'];
+if (isset($_POST['delete_employee'])) {
+    $employeeId = (int)($_POST['employee_id'] ?? 0);
     $stmt = $conn->prepare("DELETE FROM Employees WHERE employee_id = ?");
     $stmt->bind_param("i", $employeeId);
     $stmt->execute();
@@ -92,7 +104,10 @@ if (isset($_GET['delete'])) {
 <a href="?page=desig">Add Designation</a> |
 <a href="?page=emp">Add Employee</a> |
 <a href="?page=view">View Employees</a> |
-<a href="?logout=1">Logout</a>
+<form method="post" style="display:inline">
+    <?= csrf_input() ?>
+    <button name="logout" type="submit">Logout</button>
+</form>
 <hr>
 
 <?php
@@ -102,6 +117,7 @@ if ($page === "dept") {
 ?>
 <h3>Add Department</h3>
 <form method="post">
+    <?= csrf_input() ?>
     <input name="name" placeholder="Department Name" required>
     <input name="location" placeholder="Location" required>
     <button name="add_department">Save</button>
@@ -113,6 +129,7 @@ if ($page === "desig") {
 ?>
 <h3>Add Designation</h3>
 <form method="post">
+    <?= csrf_input() ?>
     <input name="title" placeholder="Designation" required>
     <select name="dept" required>
         <?php while ($d = $deps->fetch_assoc()) { ?>
@@ -129,6 +146,7 @@ if ($page === "emp") {
 ?>
 <h3>Add Employee</h3>
 <form method="post">
+    <?= csrf_input() ?>
     <input name="fname" placeholder="First Name" required>
     <input name="lname" placeholder="Last Name" required>
     <input type="email" name="email" placeholder="Email" required>
@@ -164,7 +182,13 @@ if ($page === "view") {
 <td><?= e($r['first_name'] . " " . $r['last_name']) ?></td>
 <td><?= e($r['department_name']) ?></td>
 <td><?= e($r['title']) ?></td>
-<td><a href="?page=view&delete=<?= (int)$r['employee_id'] ?>">Delete</a></td>
+<td>
+    <form method="post">
+        <?= csrf_input() ?>
+        <input type="hidden" name="employee_id" value="<?= (int)$r['employee_id'] ?>">
+        <button name="delete_employee" type="submit">Delete</button>
+    </form>
+</td>
 </tr>
 <?php } ?>
 </table>

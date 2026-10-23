@@ -5,9 +5,10 @@ A PHP and MySQL web application for managing organizational departments, designa
 ## Features
 
 - Administrator login and session flow
+- CSRF protection for login and all state-changing actions
 - Department management
 - Designation management linked to departments
-- Employee record creation, viewing, updating, and deletion
+- Employee record creation, viewing, and deletion
 - HTML and CSS interface
 
 ## Technology Stack
@@ -33,13 +34,13 @@ A PHP and MySQL web application for managing organizational departments, designa
 3. Import `database.sql`; it creates the `ems_db` database and tables.
 4. The demo login is `admin` / `password`; change it before real use.
 5. Start Apache and MySQL, then open the project through the local server.
+6. Run `php tests/security_test.php` to verify the request-token protections.
 
 ## Security Considerations
 
-Before production use, review and strengthen:
+The application uses prepared statements, output encoding, password hashing, and
+session-bound CSRF tokens. Before production use, also review and strengthen:
 
-- Password storage with `password_hash()` and `password_verify()`
-- Prepared statements for database queries
 - Input validation and output encoding
 - Session and authorization controls
 - Configuration and database-credential handling
@@ -48,6 +49,8 @@ Before production use, review and strengthen:
 
 ```text
 project.php     # Main PHP application
+security.php    # CSRF token generation and validation
+tests/          # Security regression tests
 database.sql    # Database schema and seed data, if present
 README.md       # Project documentation
 Report.pdf      # Project report, if present
