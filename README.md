@@ -31,10 +31,11 @@ A PHP and MySQL web application for managing organizational departments, designa
 
 1. Install PHP, MySQL, and Apache through XAMPP, WAMP, or an equivalent local stack.
 2. Clone or copy the repository into the server document root, such as `htdocs`.
-3. Import `database.sql`; it creates the `ems_db` database and tables.
-4. The demo login is `admin` / `password`; change it before real use.
-5. Start Apache and MySQL, then open the project through the local server.
-6. Run `php tests/security_test.php` to verify the request-token protections.
+3. Import `database.sql`; it creates the `ems_db` database and tables without a preconfigured administrator account.
+4. Generate a password hash locally with PHP CLI: `php -r '$password = trim(fgets(STDIN)); echo password_hash($password, PASSWORD_DEFAULT), PHP_EOL;'`. Type a unique password when prompted.
+5. Insert the returned hash into the `Users` table, for example: `INSERT INTO Users (username, password_hash) VALUES ('admin', 'PASTE_GENERATED_HASH_HERE');`.
+6. Start Apache and MySQL, then open the project through the local server.
+7. Run `php tests/security_test.php` to verify the request-token protections.
 
 ## Security Considerations
 

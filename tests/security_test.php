@@ -22,6 +22,12 @@ function assert_rejected(array $request, string $message): void {
 
 $_SESSION = [];
 
+$schema = file_get_contents(__DIR__ . '/../database.sql');
+assert_true(
+    !preg_match('/INSERT\\s+INTO\\s+Users\\s*\\(username,\\s*password_hash\\)/i', $schema),
+    'database setup must not seed a shared default administrator password'
+);
+
 $token = csrf_token();
 assert_true(preg_match('/\A[0-9a-f]{64}\z/D', $token) === 1, 'token must contain 256 bits of random data');
 assert_true(csrf_token() === $token, 'token must remain stable during a session');
