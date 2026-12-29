@@ -38,9 +38,3 @@ CREATE TABLE IF NOT EXISTS Employees (
         FOREIGN KEY (designation_id) REFERENCES Designations(designation_id)
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
-
--- Demo login: admin / password
-INSERT INTO Users (username, password_hash)
-VALUES ('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC7G.4b5X5YfYQd8GzO.')
-ON DUPLICATE KEY UPDATE username = username;
-
